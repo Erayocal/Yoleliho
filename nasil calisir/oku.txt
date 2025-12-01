@@ -1,0 +1,57 @@
+--- UNITY SES DOGRULAMA SISTEMI ACiKLAMA ---
+
+bu sistemi calistirmak icin 3 kisim var: python taraf, nodejs taraf ve unity taraf. her kisim farkli isi yapiyor ama birbiriyle konusuyor.
+
+1. python / fastapi api
+
+- burasi ses dosyasini yazıya cevirmek icin var.
+- kullandigimiz kutuphaneler: fastapi, uvicorn, python-multipart, faster-whisper
+- nasil calisiyor:
+    1. unity veya nodejs'den ses dosyasi geliyor
+    2. gecici olarak kaydediliyor (temp_audio.mp3)
+    3. faster_whisper modeli ile transcribe ediliyor (ses -> text)
+    4. segmentler birlestirilip tek bir string olarak json donuyor
+- kurulumu:
+    - python 3.10 veya ustu kur
+    - pip install fastapi uvicorn python-multipart faster-whisper
+- calistirma:
+    uvicorn whisper_service:app --port 5000
+- test icin postman veya browser'dan POST /transcribe
+    file -> ses dosyasi (.mp3 veya .wav)
+
+2. nodejs araci
+
+- nodejs api unity'den gelen sesi aliyor, python apiye gonderiyor ve donen text ile user’in girdigi text'i karsilastiriyor.
+- kullandigimiz kutuphaneler: express, multer, node-fetch, fs
+- nasil calisiyor:
+    1. unity ses dosyasini upload ediyor
+    2. nodejs onu kaydedip python apiye yolluyor
+    3. python donen text'i aliyor, text kontrolu yapiyor
+    4. sonuc unity'e json olarak donuyor
+- kurulumu:
+    - nodejs kur
+    - npm install express multer node-fetch
+
+3. unity taraf
+
+- unity aslinda sadece ses kaydi yapip nodejs apiye gonderiyor.
+- turkce karakter kullanmadan atmak daha saglikli
+- akis:
+    1. kullanici ses kaydi baslatir
+    2. kayit .wav veya .mp3 olarak kaydedilir
+    3. unity httpclient veya unitywebrequest ile nodejs apiye post eder
+    4. json donusunu alir ve ekranda veya logicte kullanir
+- oneriler:
+    - dosya formatini mp3 yapabilirsin, daha kucuk boyut oluyor
+    - nodejs taraf dosyayi sildikten sonra sorunsuz calisir
+    - hata yakalama yap unity tarafinda, api kapanmis olabilir veya baglanti kaybolmus olabilir
+
+kisa ozet:
+
+- python api = ses -> text
+- nodejs = unity ile python arasinda arac, text kontrol
+- unity = ses kaydi + nodejs'e gonderim + sonuc alma
+
+boylece sistem tam anlamiyla calisir. hicbir kisim gereksiz degil, hepsi birbirine bagli.  
+
+iyi calismalar
